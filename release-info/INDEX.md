@@ -4,9 +4,19 @@ Stand: 2026-07-06
 
 Dieser Ordner ist ab jetzt der feste Ort fuer weitergebbare Versionen.
 
+## GitHub
+
+Oeffentliches Repository:
+
+`https://github.com/andreas1985kk-debug/K_Voice`
+
+Oeffentliches Release v1.1.0:
+
+`https://github.com/andreas1985kk-debug/K_Voice/releases/tag/v1.1.0`
+
 ## Aktuell empfohlen
 
-Aktueller interner Teststand:
+Aktueller oeffentlicher Teststand:
 
 `Releases/v1.1/K_Voice-Portable-Folder-1.1.0.zip`
 
@@ -21,7 +31,7 @@ Stabiler vorheriger Stand:
 ## Ordner
 
 - `v1.0`: getesteter Stand mit NoSpeechCommandFix.
-- `v1.1`: gebauter interner Teststand mit sauberer Release-/Doku-Struktur.
+- `v1.1`: gebauter und auf GitHub veroeffentlichter Teststand mit sauberer Release-/Doku-Struktur.
 
 Es gibt absichtlich keinen `v1.2` Ordner. Neue Versionsordner werden erst angelegt, wenn diese Version wirklich geplant oder gebaut wird.
 

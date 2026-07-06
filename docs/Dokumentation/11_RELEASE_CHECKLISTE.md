@@ -14,6 +14,11 @@ Erledigt:
 - Portable-ZIP-Inhalt auf `K_Voice.exe`, `portable.flag`, `K_Voice_Data/README.txt` und `resources/app.asar` geprueft.
 - Portable-ZIP auf persoenliche Daten geprueft: keine Treffer fuer `userData`, `config.json`, Logs, Local Storage, Session Storage oder `customVocabulary`.
 - `Releases/v1.1/TESTER_README.md` fuer Tester angelegt.
+- Oeffentliches GitHub-Repository erstellt: `https://github.com/andreas1985kk-debug/K_Voice`.
+- Source-Code und Dokumentation auf `main` gepusht.
+- Git-Tag `v1.1.0` gepusht.
+- GitHub Release `K_Voice v1.1.0` veroeffentlicht.
+- Vier Release-Assets hochgeladen: Setup-EXE, Portable-EXE, Portable-Folder-ZIP, win-x64-ZIP.
 
 Noch manuell offen:
 

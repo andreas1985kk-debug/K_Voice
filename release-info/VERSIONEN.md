@@ -5,7 +5,7 @@ Stand: 2026-07-06
 | Version | Status | Datum | Empfehlung |
 | --- | --- | --- | --- |
 | v1.0 | Testbereit | 2026-07-06 | Stabiler vorheriger Teststand |
-| v1.1 | Gebaut | 2026-07-06 | Aktueller interner Teststand |
+| v1.1 | Veroeffentlicht | 2026-07-06 | Aktueller oeffentlicher Teststand |
 
 ## v1.0
 
@@ -42,7 +42,12 @@ Bekannte offene Punkte:
 
 Ordner: `Releases/v1.1`
 
-Status: gebaut.
+Status: gebaut und auf GitHub veroeffentlicht.
+
+GitHub:
+
+- Repository: `https://github.com/andreas1985kk-debug/K_Voice`
+- Release: `https://github.com/andreas1985kk-debug/K_Voice/releases/tag/v1.1.0`
 
 Enthalten:
 
@@ -60,5 +65,5 @@ Unterschied zu v1.0:
 
 Empfehlung:
 
-- Fuer interne Tests: `Releases/v1.1/K_Voice-Portable-Folder-1.1.0.zip`.
+- Fuer Tests: `Releases/v1.1/K_Voice-Portable-Folder-1.1.0.zip`.
 - Fuer Installationstest: `Releases/v1.1/K_Voice-Setup-1.1.0.exe`.

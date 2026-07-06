@@ -1,8 +1,12 @@
 # K_Voice v1.1 Release README
 
-Status: gebaut am 2026-07-06.
+Status: gebaut und auf GitHub veroeffentlicht am 2026-07-06.
 
-Dieses Release ist der erste sauber getrennte v1.1-Build im neuen Release-System.
+Dieses Release ist der erste sauber getrennte v1.1-Build im neuen Release-System und der erste oeffentliche GitHub-Release fuer K_Voice.
+
+GitHub Release:
+
+`https://github.com/andreas1985kk-debug/K_Voice/releases/tag/v1.1.0`
 
 Artefakte:
 
@@ -19,6 +23,7 @@ Artefakte:
 - Weitergabe-Artefakte enthalten kein persoenliches Woerterbuch.
 - Windows SmartScreen kann ohne Publisher-Zertifikat warnen.
 - `TESTER_README.md` enthaelt die kurze Anleitung fuer externe Tester.
+- GitHub zeigt zusaetzlich automatisch `Source code (zip)` und `Source code (tar.gz)` an; fuer normale Tester sind die vier K_Voice-Artefakte relevant.
 
 ## Interner Build-Ordner
 

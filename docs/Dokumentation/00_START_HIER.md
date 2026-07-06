@@ -10,7 +10,9 @@ Diese Dokumentation beschreibt K_Voice von der ersten Idee bis zum aktuellen Sta
 - Neuer v1.1-Arbeitsordner: `K_Voice_V1_1`
 - Stabiler v1.0-Release-Ordner: `Releases/v1.0`
 - Aktueller v1.1-Release-Ordner: `Releases/v1.1`
-- Aktueller interner Teststand: `Releases/v1.1/K_Voice-Portable-Folder-1.1.0.zip`
+- Aktueller oeffentlicher Teststand: `Releases/v1.1/K_Voice-Portable-Folder-1.1.0.zip`
+- GitHub Repository: `https://github.com/andreas1985kk-debug/K_Voice`
+- GitHub Release: `https://github.com/andreas1985kk-debug/K_Voice/releases/tag/v1.1.0`
 - Stabiler vorheriger Teststand: `Releases/v1.0/K_Voice-Portable-Ordner-1.0.0-NoSpeechCommandFix.zip`
 
 ## Lesereihenfolge

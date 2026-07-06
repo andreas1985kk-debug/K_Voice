@@ -8,6 +8,10 @@ Current public test version: **v1.1.0**
 
 The app binaries are published as GitHub Release files, not inside the source repository.
 
+Latest release:
+
+https://github.com/andreas1985kk-debug/K_Voice/releases/tag/v1.1.0
+
 Recommended tester download:
 
 - `K_Voice-Portable-Folder-1.1.0.zip`
