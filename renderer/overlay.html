@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        overflow: hidden;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        user-select: none;
+        cursor: default;
+      }
+      #wrap {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 6px;
+      }
+      #pill {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        background: rgba(22, 22, 28, 0.86);
+        border: 0.5px solid rgba(255, 255, 255, 0.14);
+        border-radius: 22px;
+        padding: 7px 13px 7px 11px;
+        max-width: 190px;
+        transition: opacity 0.25s ease;
+      }
+      /* idle = just a small dot, no text */
+      body[data-status="idle"] #pill {
+        padding: 6px;
+        gap: 0;
+      }
+      body[data-status="idle"] #label,
+      body[data-status="idle"] #meter,
+      body[data-status="idle"] #timer {
+        display: none;
+      }
+      #dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex: none;
+        background: #e0aa28;
+        box-shadow: 0 0 6px 0 rgba(224, 170, 40, 0.7);
+      }
+      body[data-status="recording"] #dot {
+        background: #e2483c;
+        box-shadow: 0 0 8px 1px rgba(226, 72, 60, 0.85);
+        animation: pulse 1.1s ease-in-out infinite;
+      }
+      body[data-status="transcribing"] #dot {
+        background: #2f7fd8;
+        box-shadow: 0 0 8px 1px rgba(47, 127, 216, 0.8);
+      }
+      body[data-status="done"] #dot {
+        background: #28a05a;
+        box-shadow: 0 0 8px 1px rgba(40, 160, 90, 0.8);
+      }
+      body[data-status="refining"] #dot {
+        background: #9b5fd8;
+        box-shadow: 0 0 8px 1px rgba(155, 95, 216, 0.8);
+        animation: pulse 1.1s ease-in-out infinite;
+      }
+      body[data-status="error"] #dot {
+        background: #cc3366;
+        box-shadow: 0 0 8px 1px rgba(204, 51, 102, 0.85);
+      }
+      /* Unlocked ("Leuchte verschieben"): force the pill open regardless of
+         status so it's easy to grab, drag it via native window drag, and
+         show a fixed hint instead of the normal status label. */
+      body[data-locked="false"] #pill {
+        padding: 7px 13px 7px 11px !important;
+        gap: 9px !important;
+        max-width: none;
+        border-color: rgba(120, 170, 255, 0.55);
+        box-shadow: 0 0 0 1px rgba(120, 170, 255, 0.3), 0 0 10px 1px rgba(120, 170, 255, 0.25);
+        cursor: move;
+      }
+      body[data-locked="false"] #label {
+        display: inline !important;
+        order: 1; /* hint text left of the dot, see #dot order below */
+      }
+      body[data-locked="false"] #dot {
+        order: 2; /* keep the dot pinned to the pill's right edge -- same
+                     spot it occupies collapsed/locked -- so the text
+                     growing doesn't visually shift the point being dragged */
+      }
+      body[data-locked="false"] #meter,
+      body[data-locked="false"] #timer {
+        display: none !important;
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+      #label {
+        color: #f2f2f4;
+        font-size: 12.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      #timer {
+        color: #b8b8c0;
+        font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+        margin-left: 2px;
+      }
+      #meter {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 14px;
+      }
+      #meter i {
+        width: 3px;
+        border-radius: 2px;
+        background: #e2483c;
+        height: 3px;
+        transition: height 0.08s linear;
+      }
+    </style>
+  </head>
+  <body data-status="idle">
+    <div id="wrap">
+      <div id="pill">
+        <span id="dot"></span>
+        <span id="meter"><i></i><i></i><i></i><i></i><i></i></span>
+        <span id="label">Bereit</span>
+        <span id="timer"></span>
+      </div>
+    </div>
+    <script src="./overlay.js"></script>
+  </body>
+</html>

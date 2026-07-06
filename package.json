@@ -1,0 +1,76 @@
+{
+  "name": "kvoice",
+  "version": "1.1.0",
+  "description": "K_Voice - lokale Diktier-App (Parakeet STT -> Obsidian-Vault)",
+  "main": "main.js",
+  "private": true,
+  "author": "Andreas",
+  "license": "MIT",
+  "scripts": {
+    "icons": "node scripts/make-icons.js",
+    "prestart": "node scripts/make-icons.js",
+    "start": "electron .",
+    "dev": "cross-env KVOICE_DEV=1 electron .",
+    "prepackage": "node scripts/make-icons.js && node scripts/make-app-icon.js",
+    "package": "electron-builder",
+    "package:portable-folder": "node scripts/make-portable-folder.js"
+  },
+  "build": {
+    "appId": "com.kvoice.app",
+    "productName": "K_Voice",
+    "directories": {
+      "output": "..\\Releases\\v1.1\\build-output"
+    },
+    "artifactName": "K_Voice-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": ["nsis", "portable", "zip"],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "K_Voice-Portable-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "K_Voice",
+      "uninstallDisplayName": "K_Voice ${version}",
+      "artifactName": "K_Voice-Setup-${version}.${ext}",
+      "include": "build/installer.nsh"
+    },
+    "files": [
+      "**/*",
+      "!resources/**",
+      "!release*/**",
+      "!dist*/**",
+      "!out/**",
+      "!*.wav",
+      "!*.log",
+      "!*.txt",
+      "!draw_*.ps1",
+      "!convert.js",
+      "!Start-KVoice.bat"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/bin",
+        "to": "resources/bin",
+        "filter": ["**/*"]
+      }
+    ]
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "electron": "^41.2.0",
+    "electron-builder": "^26.15.3"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "tar": "^7.5.16",
+    "unbzip2-stream": "^1.4.3",
+    "unzipper": "^0.12.3",
+    "ws": "^8.20.1"
+  }
+}

@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'"
+    />
+    <title>K_Voice — Einstellungen</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: #1b1b20;
+        color: #eaeaee;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        font-size: 13px;
+      }
+      #wrap {
+        padding: 18px 20px 16px;
+      }
+      h1 {
+        font-size: 15px;
+        margin: 0 0 14px;
+        font-weight: 600;
+      }
+      .row {
+        margin-bottom: 16px;
+      }
+      label.section {
+        display: block;
+        font-size: 11.5px;
+        color: #9c9ca6;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin-bottom: 6px;
+      }
+      select,
+      input[type="text"],
+      button {
+        font-family: inherit;
+        font-size: 13px;
+        background: #262630;
+        color: #eaeaee;
+        border: 1px solid #3a3a46;
+        border-radius: 6px;
+        padding: 6px 8px;
+      }
+      select,
+      input[type="text"] {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        background: #30303c;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .radio-group label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 5px;
+        cursor: pointer;
+      }
+      .hotkey-row {
+        display: flex;
+        gap: 8px;
+      }
+      .hotkey-row input {
+        flex: 1;
+      }
+      .folder-row {
+        display: flex;
+        gap: 8px;
+      }
+      .folder-row input {
+        flex: 1;
+      }
+      .hint {
+        font-size: 11.5px;
+        color: #8a8a94;
+        margin-top: 5px;
+      }
+      .status {
+        font-size: 11.5px;
+        min-height: 15px;
+        margin-top: 5px;
+      }
+      .status.error {
+        color: #e2483c;
+      }
+      .status.ok {
+        color: #4aa96c;
+      }
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .info-btn {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        padding: 0;
+        line-height: 1;
+        font-size: 11px;
+        color: #b8b8c0;
+        flex: none;
+      }
+      .info-panel {
+        display: none;
+        margin-top: 8px;
+        padding: 9px 10px;
+        background: #202028;
+        border: 1px solid #33333e;
+        border-radius: 6px;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: #c4c4cc;
+      }
+      .info-panel.open {
+        display: block;
+      }
+      .folder-row.disabled {
+        opacity: 0.45;
+      }
+      .llm-model {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 9px;
+        border: 1px solid #33333e;
+        border-radius: 6px;
+        margin-bottom: 6px;
+      }
+      .llm-model .llm-meta {
+        flex: 1;
+        min-width: 0;
+      }
+      .llm-model .llm-name {
+        font-weight: 500;
+      }
+      .llm-model .llm-desc {
+        font-size: 11.5px;
+        color: #8a8a94;
+      }
+      .llm-model progress {
+        width: 90px;
+        height: 10px;
+      }
+      .llm-model .llm-active-btn {
+        background: #2f6b48;
+        color: #fff;
+        border-color: #4aa96c;
+      }
+      .llm-model .llm-active-btn:hover {
+        background: #3b875a;
+      }
+      .seg {
+        display: flex;
+        margin-top: 8px;
+        margin-bottom: 4px;
+      }
+      .seg button {
+        flex: 1;
+        border-radius: 0;
+      }
+      .seg button:first-child {
+        border-top-left-radius: 6px;
+        border-bottom-left-radius: 6px;
+      }
+      .seg button:last-child {
+        border-top-right-radius: 6px;
+        border-bottom-right-radius: 6px;
+      }
+      .seg button.active {
+        background: #3a3a46;
+        border-color: #5a7fd0;
+        position: relative;
+        z-index: 1;
+      }
+      #sttEngineSeg button.active {
+        background: #453220;
+        border-color: #ff9800;
+      }
+      #llmBackendSeg button.active {
+        background: #2f6b48;
+        border-color: #4aa96c;
+      }
+      kbd { background: #333; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.9em; border: 1px solid #555; }
+      .info-icon { cursor: pointer; opacity: 0.7; font-size: 0.9em; }
+      .info-icon:hover { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <div id="wrap">
+      <h1>K_Voice — Einstellungen</h1>
+
+      <div class="row">
+        <label class="section">Mikrofon</label>
+        <div class="hotkey-row">
+          <select id="micSelect" style="flex: 1"></select>
+          <button id="micRefreshBtn" type="button" title="Geräteliste aktualisieren">↻</button>
+        </div>
+        <div class="hint" id="micHint"></div>
+      </div>
+
+      <div class="row">
+        <label class="section">Tastenkombination (Umschalt-Modus)</label>
+        <div class="hotkey-row">
+          <input type="text" id="hotkeyInput" readonly placeholder="Klicken zum Ändern…" />
+          <button id="hotkeyCaptureBtn">Ändern</button>
+        </div>
+        <div class="hint" id="hotkeyHint">Zum Erfassen klicken, dann Tasten drücken. Escape bricht ab.</div>
+      </div>
+
+      <div class="row">
+        <label class="section">Push-to-Talk</label>
+        <select id="pttSelect">
+          <option value="altWin">Alt + Windows halten</option>
+          <option value="ctrlAlt">Strg + Alt halten</option>
+          <option value="ctrlShift">Strg + Umschalt halten</option>
+          <option value="altShift">Alt + Umschalt halten</option>
+          <option value="off">Aus</option>
+        </select>
+        <div class="hint" id="pttHint"></div>
+      </div>
+
+      <div class="row">
+        <label class="section">Nach dem Diktat</label>
+        <div class="radio-group">
+          <label><input type="radio" name="insertMode" value="cursor" /> Am Cursor einfügen</label>
+          <label><input type="radio" name="insertMode" value="clipboard" /> Nur in Zwischenablage</label>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="checkbox-row">
+          <input type="checkbox" id="saveDictationsCheckbox" />
+          <label for="saveDictationsCheckbox">Diktate als Markdown speichern</label>
+          <button class="info-btn" id="saveDictationsInfoBtn" type="button" title="Was macht das?">ⓘ</button>
+        </div>
+        <div class="info-panel" id="saveDictationsInfo">
+          Wenn aktiviert, speichert K_Voice jedes Diktat zusätzlich als Markdown-Datei in den
+          Diktate-Ordner (Datum, Dauer und der gesprochene Text im Dateikopf). Zeigt der Ordner in
+          dein Obsidian-Vault, erscheinen die Diktate dort automatisch — durchsuchbar, verlinkbar und
+          mit Dataview auswertbar, ganz ohne eigene Datenbank. Ist die Option aus, wird nichts
+          gespeichert; der Text landet nur am Cursor bzw. in der Zwischenablage.
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="section">Spracherkennung (Engine)</label>
+        <div class="seg" id="sttEngineSeg" style="margin-bottom: 8px;">
+          <button type="button" class="seg-btn" data-engine="parakeet" id="sttBtnParakeet">Parakeet (Deutsch)</button>
+          <button type="button" class="seg-btn" data-engine="whisper" id="sttBtnWhisper">Whisper (Fachvokabeln)</button>
+          <button type="button" class="seg-btn" data-engine="team" id="sttBtnTeam">Team (Parakeet + Whisper)</button>
+        </div>
+        <div class="hint" id="sttEngineHint">
+          Parakeet ist blitzschnell für normalen Text (läuft über GPU). Whisper ist besser für Programmier- und Fachbegriffe (läuft über CPU).
+        </div>
+
+        <div class="checkbox-row" style="margin-top: 10px;">
+          <input type="checkbox" id="kCodeModeCheckbox" />
+          <label for="kCodeModeCheckbox">K_codemode: gesprochene Satzzeichen und Loeschbefehle immer aktiv</label>
+        </div>
+        <div class="hint">
+          Erkennt Punkt, Komma, Strich, Fragezeichen, Ausrufezeichen, "loeschen", "loeschen loeschen" und "letzten Satz loeschen".
+        </div>
+
+        <div id="whisperSettings" style="display: none; margin-top: 10px;">
+          <div id="whisperModelList"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="section">KI-Textmodus (Office / Freundlich)</label>
+        <div class="checkbox-row" style="margin-bottom: 6px">
+          <button class="info-btn" id="llmInfoBtn" type="button" title="Was macht das?">ⓘ</button>
+          <span class="hint" style="margin-top: 0">Lokale KI verbessert diktierten Text — läuft komplett offline.</span>
+        </div>
+        <div class="info-panel" id="llmInfo">
+          Für die Diktier-Modi "Office" (Grammatik, Satzzeichen, Füllwörter raus) und "Freundlich"
+          (zusätzlich höflicher Ton) braucht K_Voice ein lokales Sprachmodell. Einmal herunterladen,
+          danach funktioniert alles ohne Internet — der Text verlässt nie deinen Rechner. Größere
+          Modelle liefern bessere Ergebnisse, brauchen aber mehr (Grafik-)Speicher. GPU = schneller, größere Modelle; CPU/RAM = die Grafikkarte bleibt fürs Spielen frei, dafür kleinere Modelle.
+        </div>
+        <div class="seg" id="llmBackendSeg">
+          <button type="button" data-backend="gpu" id="llmBtnGpu">Grafikkarte (GPU)</button>
+          <button type="button" data-backend="cpu" id="llmBtnCpu">Prozessor (CPU/RAM)</button>
+          <button type="button" data-backend="cloud" id="llmBtnCloud">API's</button>
+        </div>
+        <div class="hint" id="llmBackendHint" style="margin-bottom: 8px;"></div>
+        
+        <!-- Local Models List -->
+        <div id="llmModelList"></div>
+        <div class="status" id="llmStatusLine"></div>
+
+        <!-- Cloud API Settings -->
+        <div id="llmCloudSettings" style="display: none; margin-top: 10px;">
+          <div class="radio-group" style="margin-bottom: 8px; flex-wrap: wrap; gap: 4px;">
+            <label><input type="radio" name="cloudModel" value="openai" /> <span id="labelCloud_openai">OpenAI (GPT-4o-mini)</span></label>
+            <label><input type="radio" name="cloudModel" value="anthropic" /> <span id="labelCloud_anthropic">Anthropic (Claude 3.5 Haiku)</span></label>
+            <label><input type="radio" name="cloudModel" value="gemini" /> <span id="labelCloud_gemini">Google (Gemini 3.5 Flash)</span></label>
+            <label><input type="radio" name="cloudModel" value="openrouter" /> OpenRouter (Alle Modelle)</label>
+            <label style="display: flex; align-items: center; gap: 4px;">
+              <input type="radio" name="cloudModel" value="custom" /> Eigene API 
+              <span class="info-icon" id="customApiInfoBtn" title="Klicke für weitere Infos">ℹ️</span>
+            </label>
+          </div>
+
+          <div id="customApiInfoBox" class="hint" style="display: none; margin-bottom: 8px; background: #2a2a2a; border: 1px solid #444; border-radius: 4px; padding: 8px; color: #ccc;">
+            <strong>Eigene API verwenden:</strong><br>
+            Du kannst hier jede zu OpenAI kompatible API anbinden (z.B. Groq, LocalAI, LMStudio).<br>
+            - <em>Base-URL:</em> z.B. <code>https://api.groq.com/openai/v1/chat/completions</code><br>
+            - <em>Modell-Name:</em> z.B. <code>llama3-70b-8192</code>
+          </div>
+
+          <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+            <input type="password" id="cloudApiKeyInput" placeholder="API Schlüssel eingeben..." style="flex: 1;" />
+            <button id="cloudApiKeySaveBtn">Speichern</button>
+          </div>
+
+          <div id="standardModelOverrideContainer" style="display: none; flex-direction: column; gap: 4px; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <select id="cloudModelHistorySelect" class="setting-input" style="display: none; width: 140px;"></select>
+              <input type="text" id="cloudModelOverrideInput" placeholder="Optional: Modell überschreiben (z.B. gemini-1.5-pro)" class="setting-input" style="flex: 1;" />
+              <span class="info-icon" id="cloudModelOverrideInfoBtn" title="Wo finde ich die Modell-Namen?" style="cursor: pointer;">ℹ️</span>
+            </div>
+            <div id="cloudModelOverrideInfoBox" class="hint" style="display: none; background: #2a2a2a; border: 1px solid #444; border-radius: 4px; padding: 8px; color: #ccc;">
+              <!-- Dynamic info text injected by JS -->
+            </div>
+          </div>
+
+          <!-- OpenRouter Specific -->
+          <div id="openrouterSettings" style="display: none; flex-direction: column; gap: 8px; margin-bottom: 8px;">
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <label style="min-width: 80px;">Modell:</label>
+              <select id="openrouterModelSelect" style="flex: 1; padding: 4px;">
+                <option value="">Lade Modelle...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Custom API Specific -->
+          <div id="customApiSettings" style="display: none; flex-direction: column; gap: 8px; margin-bottom: 8px;">
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <label style="min-width: 80px;">Base-URL:</label>
+              <input type="text" id="customApiUrlInput" placeholder="z.B. https://api.groq.com/openai/v1/chat/completions" style="flex: 1;" />
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <label style="min-width: 80px;">Modell:</label>
+              <input type="text" id="customApiModelInput" placeholder="z.B. llama3-70b-8192" style="flex: 1;" />
+            </div>
+          </div>
+
+          <div style="margin-top: 4px; font-weight: bold; font-size: 0.9em;" id="cloudKeyStatus"></div>
+          <div class="hint" id="cloudApiKeyHint" style="margin-top: 4px; color: #aaa;">
+            Dein Schlüssel wird sicher und unverschlüsselt in der config.json gespeichert. 
+            Achtung: Diktate werden bei aktiver Cloud-KI an die externen Server des Anbieters gesendet.
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="section">Eigenes Vokabular (Wörterbuch-Ersetzungen)</label>
+        <div class="hint" style="margin-top:0; margin-bottom: 8px;">
+          Ersetzt falsch verstandene Wörter automatisch. Markiere Text in einem beliebigen Programm und drücke <kbd>Strg+Alt+V</kbd>, um schnell ein Wort hinzuzufügen.
+        </div>
+        <button id="openDictBtn">Wörterbuch verwalten…</button>
+      </div>
+
+      <div class="row">
+        <label class="section">Diagnose-Log</label>
+        <div class="hint" style="margin-top:0; margin-bottom: 8px;">
+          Schreibt Hotkeys, Aufnahme-Status, Mikrofonfehler und Audio-Metadaten mit. Der diktierte Text wird nicht gespeichert.
+        </div>
+        <div class="folder-row">
+          <input type="text" id="diagnosticLogInput" readonly />
+          <button id="diagnosticLogBtn">Logs öffnen</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="section">Diktate-Ordner</label>
+        <div class="folder-row" id="folderRow">
+          <input type="text" id="folderInput" readonly />
+          <button id="folderBtn">Durchsuchen…</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="checkbox-row">
+          <input type="checkbox" id="autostartCheckbox" />
+          <label for="autostartCheckbox">Mit Windows starten</label>
+        </div>
+      </div>
+
+      <div class="status" id="statusLine"></div>
+    </div>
+    <script src="./settings.js"></script>
+  </body>
+</html>
