@@ -19,7 +19,10 @@ const {
 } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const { pathToFileURL } = require("url");
 const { getPortableBaseDir } = require("./helpers/portablePaths");
+
+app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 
 const portableBaseDir = getPortableBaseDir();
 if (portableBaseDir) {
@@ -82,6 +85,9 @@ const DEFAULT_CONFIG = {
   language: "de",
   mode: "normal", // "normal" | "coding" | "office" | "friendly"
   kCodeMode: false, // gesprochene Satzzeichen + Loeschbefehle immer aktiv
+  soundPack: "01_clean",
+  customSoundPacks: [],
+  customSoundFiles: {},
   pttPreset: "altWin",
   saveDictations: true,
   overlayPos: null, // { x, y } | null = default bottom-right
@@ -180,6 +186,195 @@ const TRAY_ICON = {
   done: "tray-done.png",
 };
 
+const SOUND_PACKS = {
+  "01_clean": "Clean - neutral",
+  "02_soft": "Soft - leiser",
+  "03_minimal": "Minimal - sehr kurz",
+  "04_futuristic": "Futuristisch - deutlich",
+  "05_mechanical": "Mechanisch - klickartig",
+  "06_clicks": "Klicks - Taster",
+};
+const SOUND_EVENTS = new Set([
+  "recording_start",
+  "processing",
+  "insert_success",
+  "busy",
+  "no_insert",
+  "error",
+]);
+const SOUND_FILE_BY_EVENT = {
+  recording_start: "recording_start.wav",
+  processing: "processing.wav",
+  insert_success: "insert_success.wav",
+  busy: "busy.wav",
+  no_insert: "no_insert.wav",
+  error: "error.wav",
+};
+const SOUND_EVENT_LABELS = {
+  recording_start: "Aufnahme gestartet",
+  processing: "Verarbeitung laeuft",
+  insert_success: "Erfolgreich eingefuegt",
+  busy: "App ist beschaeftigt",
+  no_insert: "Nichts eingefuegt",
+  error: "Fehler",
+};
+
+function activeSoundPack() {
+  if (Object.prototype.hasOwnProperty.call(SOUND_PACKS, config.soundPack)) return config.soundPack;
+  if ((config.customSoundPacks || []).some((pack) => pack.id === config.soundPack)) return config.soundPack;
+  return DEFAULT_CONFIG.soundPack;
+}
+
+function customSoundPacksDir() {
+  return path.join(app.getPath("userData"), "sound-packs");
+}
+
+function customSoundFilesDir() {
+  return path.join(app.getPath("userData"), "sound-files");
+}
+
+function builtinSoundPacksDir() {
+  return path.join(__dirname, "assets", "sounds", "packs");
+}
+
+function soundPackImportDefaultPath() {
+  if (fs.existsSync(builtinSoundPacksDir())) return builtinSoundPacksDir();
+  return app.getPath("userData");
+}
+
+function soundFileImportDefaultPath(soundName) {
+  const customFile = config.customSoundFiles && config.customSoundFiles[soundName];
+  if (customFile && customFile.path && fs.existsSync(customFile.path)) return path.dirname(customFile.path);
+  const activePack = activeSoundPack();
+  if (Object.prototype.hasOwnProperty.call(SOUND_PACKS, activePack)) {
+    const builtinPath = path.join(builtinSoundPacksDir(), activePack);
+    if (fs.existsSync(builtinPath)) return builtinPath;
+  }
+  const customPack = (config.customSoundPacks || []).find((pack) => pack.id === activePack);
+  if (customPack && customPack.dir && fs.existsSync(customPack.dir)) return customPack.dir;
+  if (fs.existsSync(customSoundFilesDir())) return customSoundFilesDir();
+  return soundPackImportDefaultPath();
+}
+
+function allSoundPacksForSettings() {
+  const builtin = Object.entries(SOUND_PACKS).map(([id, label]) => ({ id, label, builtin: true }));
+  const custom = (config.customSoundPacks || []).map((pack) => ({
+    id: pack.id,
+    label: pack.label || pack.id,
+    builtin: false,
+  }));
+  return [...builtin, ...custom];
+}
+
+function soundEventsForSettings() {
+  return Object.entries(SOUND_FILE_BY_EVENT).map(([id, file]) => ({
+    id,
+    file,
+    label: SOUND_EVENT_LABELS[id] || id,
+    customLabel:
+      config.customSoundFiles && config.customSoundFiles[id]
+        ? config.customSoundFiles[id].label || path.basename(config.customSoundFiles[id].path || "")
+        : "",
+  }));
+}
+
+function resolveSoundFileUrl(soundName, packId = activeSoundPack()) {
+  const file = SOUND_FILE_BY_EVENT[soundName];
+  if (!file) return "";
+  const customFile = config.customSoundFiles && config.customSoundFiles[soundName];
+  if (customFile && customFile.path && fs.existsSync(customFile.path)) {
+    return pathToFileURL(customFile.path).href;
+  }
+  if (Object.prototype.hasOwnProperty.call(SOUND_PACKS, packId)) return "";
+  const custom = (config.customSoundPacks || []).find((pack) => pack.id === packId);
+  if (!custom || !custom.dir) return "";
+  const filePath = path.join(custom.dir, file);
+  return fs.existsSync(filePath) ? pathToFileURL(filePath).href : "";
+}
+
+function validateSoundPackFolder(folder) {
+  const missing = Object.values(SOUND_FILE_BY_EVENT).filter((file) => !fs.existsSync(path.join(folder, file)));
+  if (missing.length) return { success: false, message: "Fehlende WAV-Dateien: " + missing.join(", ") };
+  return { success: true };
+}
+
+function validateWavFile(filePath) {
+  if (!filePath || path.extname(filePath).toLowerCase() !== ".wav") {
+    return { success: false, message: "Bitte eine WAV-Datei auswaehlen." };
+  }
+  try {
+    const header = Buffer.alloc(12);
+    const fd = fs.openSync(filePath, "r");
+    fs.readSync(fd, header, 0, 12, 0);
+    fs.closeSync(fd);
+    if (header.toString("ascii", 0, 4) !== "RIFF" || header.toString("ascii", 8, 12) !== "WAVE") {
+      return { success: false, message: "Datei ist keine gueltige WAV-Datei." };
+    }
+  } catch (err) {
+    return { success: false, message: "WAV-Datei konnte nicht gelesen werden: " + err.message };
+  }
+  return { success: true };
+}
+
+function safeSoundPackId(label) {
+  const base = String(label || "custom")
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40) || "custom";
+  return `custom_${Date.now()}_${base}`;
+}
+
+function importSoundPack(folder) {
+  const validation = validateSoundPackFolder(folder);
+  if (!validation.success) return validation;
+  const label = path.basename(folder);
+  const id = safeSoundPackId(label);
+  const targetDir = path.join(customSoundPacksDir(), id);
+  fs.mkdirSync(targetDir, { recursive: true });
+  for (const file of Object.values(SOUND_FILE_BY_EVENT)) {
+    fs.copyFileSync(path.join(folder, file), path.join(targetDir, file));
+  }
+  const pack = { id, label: `Eigen: ${label}`, dir: targetDir };
+  config.customSoundPacks = [...(config.customSoundPacks || []), pack];
+  config.soundPack = id;
+  saveConfig();
+  diagnosticLogger.write("sound_pack_imported", { id, label: pack.label });
+  return { success: true, soundPack: id, soundPacks: allSoundPacksForSettings() };
+}
+
+function importSoundFile(soundName, sourcePath) {
+  if (!SOUND_EVENTS.has(soundName)) return { success: false, message: "Unbekannter Sound." };
+  const validation = validateWavFile(sourcePath);
+  if (!validation.success) return validation;
+  const targetDir = customSoundFilesDir();
+  fs.mkdirSync(targetDir, { recursive: true });
+  const targetPath = path.join(targetDir, `${soundName}-${Date.now()}.wav`);
+  fs.copyFileSync(sourcePath, targetPath);
+  config.customSoundFiles = {
+    ...(config.customSoundFiles || {}),
+    [soundName]: {
+      label: path.basename(sourcePath),
+      path: targetPath,
+    },
+  };
+  saveConfig();
+  diagnosticLogger.write("sound_file_imported", { sound: soundName, label: path.basename(sourcePath) });
+  return { success: true, soundEvents: soundEventsForSettings() };
+}
+
+function resetSoundFile(soundName) {
+  if (!SOUND_EVENTS.has(soundName)) return { success: false, message: "Unbekannter Sound." };
+  if (config.customSoundFiles && config.customSoundFiles[soundName]) {
+    const next = { ...config.customSoundFiles };
+    delete next[soundName];
+    config.customSoundFiles = next;
+    saveConfig();
+  }
+  diagnosticLogger.write("sound_file_reset", { sound: soundName });
+  return { success: true, soundEvents: soundEventsForSettings() };
+}
+
 function ensureIcons() {
   if (!fs.existsSync(path.join(__dirname, "assets", "tray-idle.png"))) {
     require("./scripts/make-icons.js");
@@ -268,6 +463,14 @@ function showOverlayContextMenu() {
 
 function sendToOverlay(channel, payload) {
   if (overlay && !overlay.isDestroyed()) overlay.webContents.send(channel, payload);
+}
+
+function playUiSound(name, extra = {}) {
+  if (!SOUND_EVENTS.has(name)) return;
+  const pack = activeSoundPack();
+  const src = resolveSoundFileUrl(name, pack);
+  diagnosticLogger.write("ui_sound_requested", { sound: name, pack, custom: !!src, ...extra });
+  sendToOverlay("kvoice:sound", { name, pack, src });
 }
 
 // --- settings window -----------------------------------------------------
@@ -409,6 +612,7 @@ function clearCaptureStartTimer() {
 function showError(message) {
   console.error("[kvoice] Fehler:", message);
   diagnosticLogger.write("error_shown", { message, status, activeCaptureId });
+  playUiSound("error", { reason: "error_shown" });
   clearTimeout(phaseTimer);
   setStatus("error", { message });
   phaseTimer = setTimeout(() => setStatus("idle"), 1600);
@@ -417,6 +621,7 @@ function showError(message) {
 function startRecording(trigger = "unknown") {
   if (status === "recording") {
     diagnosticLogger.write("recording_start_ignored", { trigger, reason: "already_recording", activeCaptureId });
+    playUiSound("busy", { reason: "already_recording", trigger });
     return;
   }
   clearTimeout(phaseTimer);
@@ -437,6 +642,7 @@ function startRecording(trigger = "unknown") {
     toggleHotkey: config.toggleHotkey,
   });
   setStatus("recording", { seconds: 0, level: 0 });
+  playUiSound("recording_start", { trigger, captureId });
   sendToOverlay("kvoice:start-capture", { captureId, micDeviceId: config.micDeviceId });
   captureStartTimer = setTimeout(() => {
     if (status !== "recording" || activeCaptureId !== captureId) return;
@@ -472,6 +678,7 @@ function stopRecording(trigger = "unknown") {
     peakLevel: Number(peakLevel.toFixed(4)),
   });
   setStatus("transcribing");
+  playUiSound("processing", { trigger, captureId: activeCaptureId });
   sendToOverlay("kvoice:stop-capture", { captureId: activeCaptureId });
   // The renderer finalizes the recording and calls kvoice:audio itself; the
   // actual transcribe -> paste -> save pipeline runs in that IPC handler.
@@ -481,7 +688,10 @@ function toggleDictation() {
   diagnosticLogger.write("toggle_hotkey", { status, activeCaptureId });
   if (status === "idle" || status === "done") startRecording("toggle_hotkey");
   else if (status === "recording") stopRecording("toggle_hotkey");
-  else diagnosticLogger.write("toggle_ignored", { status, reason: "busy" });
+  else {
+    diagnosticLogger.write("toggle_ignored", { status, reason: "busy" });
+    playUiSound("busy", { reason: "toggle_busy", status });
+  }
 }
 
 // Register the toggle hotkey, falling back through candidates if the preferred
@@ -579,7 +789,10 @@ function setupPushToTalk() {
   winKeys.on("key-down", (key) => {
     diagnosticLogger.write("ptt_key_down", { key, status, activeCaptureId });
     if (status === "idle" || status === "done") startRecording("push_to_talk");
-    else diagnosticLogger.write("ptt_key_down_ignored", { key, status });
+    else {
+      diagnosticLogger.write("ptt_key_down_ignored", { key, status, reason: "busy" });
+      playUiSound("busy", { reason: "ptt_busy", status });
+    }
   });
   winKeys.on("key-up", (key) => {
     diagnosticLogger.write("ptt_key_up", { key, status, activeCaptureId });
@@ -936,6 +1149,7 @@ async function handleRecordedAudio(arrayBuffer) {
         "[kvoice] Aufnahme war praktisch stumm; gespeichertes Mikrofon wurde auf Standard zurueckgesetzt."
       );
     }
+    playUiSound("no_insert", { reason: "no_speech_result", engine: config.engine });
     setStatus("idle");
     return result;
   }
@@ -957,6 +1171,7 @@ async function handleRecordedAudio(arrayBuffer) {
       inputBytes: audioStats.inputBytes,
       peakLevel: audioStats.peakLevel,
     });
+    playUiSound("no_insert", { reason: "no_speech_guard", engine: config.engine });
     setStatus("idle");
     return { success: false, message: "Keine Sprache erkannt.", ignoredText: result.text };
   }
@@ -980,6 +1195,7 @@ async function handleRecordedAudio(arrayBuffer) {
     customVocabulary: config.customVocabulary,
   });
   if (transformed.isCommand) {
+    let commandError = null;
     try {
       if (transformed.command === "delete-last-word") {
         await editCommands.deleteLastWord();
@@ -994,6 +1210,7 @@ async function handleRecordedAudio(arrayBuffer) {
         lastInsertedText = lastInsertedText.slice(0, Math.max(0, lastInsertedText.length - deleteLength));
       }
     } catch (err) {
+      commandError = err;
       console.error("[kvoice] Editier-Befehl fehlgeschlagen:", err.message);
       diagnosticLogger.write("dictation_command_failed", {
         command: transformed.command,
@@ -1001,7 +1218,12 @@ async function handleRecordedAudio(arrayBuffer) {
         message: err.message,
       });
     }
+    if (commandError) {
+      showError("Editier-Befehl fehlgeschlagen: " + commandError.message);
+      return { success: false, command: transformed.command, message: commandError.message };
+    }
     setStatus("done");
+    playUiSound("insert_success", { reason: "dictation_command", command: transformed.command });
     diagnosticLogger.write("dictation_command_executed", {
       command: transformed.command,
       count: transformed.count || 0,
@@ -1048,9 +1270,11 @@ async function handleRecordedAudio(arrayBuffer) {
     peakLevel: audioStats.peakLevel,
   });
 
+  let insertOk = false;
   try {
     await clipboardPaste.insertText(text, { clipboardOnly: config.insertMode === "clipboard" });
     lastInsertedText = text;
+    insertOk = true;
     diagnosticLogger.write("insert_completed", { insertMode: config.insertMode });
   } catch (err) {
     console.error("[kvoice] Einfuegen fehlgeschlagen:", err.message);
@@ -1074,6 +1298,10 @@ async function handleRecordedAudio(arrayBuffer) {
   }
 
   setStatus("done");
+  playUiSound(insertOk ? "insert_success" : "no_insert", {
+    reason: insertOk ? "insert_completed" : "insert_failed",
+    insertMode: config.insertMode,
+  });
   diagnosticLogger.write("recording_pipeline_done", { captureId: lastAudioMeta && lastAudioMeta.captureId });
   phaseTimer = setTimeout(() => setStatus("idle"), 1100);
   return { ...result, text };
@@ -1434,6 +1662,14 @@ ipcMain.on("kvoice:capture-error", (_e, payload) => {
   });
   showError(message || "Mikrofonzugriff fehlgeschlagen");
 });
+ipcMain.on("kvoice:sound-status", (_e, payload = {}) => {
+  diagnosticLogger.write("ui_sound_" + (payload.status || "unknown"), {
+    sound: payload.name || "",
+    pack: payload.pack || "",
+    reason: payload.reason || "",
+    message: payload.message || "",
+  });
+});
 ipcMain.on("kvoice:overlay-context-menu", () => showOverlayContextMenu());
 ipcMain.on("kvoice:move-overlay-by", (_e, dx, dy) => {
   if (!overlay || overlay.isDestroyed() || overlayLocked) return;
@@ -1448,6 +1684,8 @@ ipcMain.on("kvoice:close-setup-download-window", () => {
 ipcMain.handle("kvoice:get-config", () => ({
   ...config,
   pttPresets: Object.keys(PTT_PRESETS),
+  soundPacks: allSoundPacksForSettings(),
+  soundEvents: soundEventsForSettings(),
   pttAvailable: winKeys.isAvailable(),
   autostart: isAutostart(),
   configPath: configStore.configPath(),
@@ -1497,6 +1735,61 @@ ipcMain.handle("kvoice:set-k-code-mode", (_e, enabled) => {
   diagnosticLogger.write("k_code_mode_changed", { enabled: !!config.kCodeMode });
   return { success: true, enabled: !!config.kCodeMode };
 });
+
+ipcMain.handle("kvoice:set-sound-pack", (_e, pack) => {
+  if (!Object.prototype.hasOwnProperty.call(SOUND_PACKS, pack)) {
+    return { success: false, message: "Unbekanntes Soundpaket." };
+  }
+  config.soundPack = pack;
+  saveConfig();
+  diagnosticLogger.write("sound_pack_changed", { pack });
+  playUiSound("insert_success", { reason: "sound_pack_changed" });
+  return { success: true, soundPack: config.soundPack };
+});
+
+ipcMain.handle("kvoice:preview-sound", (_e, sound = "insert_success") => {
+  if (!SOUND_EVENTS.has(sound)) return { success: false, message: "Unbekannter Sound." };
+  playUiSound(sound, { reason: "sound_preview" });
+  return { success: true };
+});
+
+ipcMain.handle("kvoice:import-sound-pack", async () => {
+  const result = await dialog.showOpenDialog(settingsWindow, {
+    title: "Soundpaket-Ordner auswaehlen",
+    properties: ["openDirectory"],
+    defaultPath: soundPackImportDefaultPath(),
+  });
+  if (result.canceled || !result.filePaths[0]) return { success: false };
+  try {
+    const imported = importSoundPack(result.filePaths[0]);
+    if (imported.success) playUiSound("insert_success", { reason: "sound_pack_imported" });
+    return imported;
+  } catch (err) {
+    diagnosticLogger.write("sound_pack_import_failed", { message: err.message });
+    return { success: false, message: "Soundpaket konnte nicht importiert werden: " + err.message };
+  }
+});
+
+ipcMain.handle("kvoice:import-sound-file", async (_e, soundName) => {
+  if (!SOUND_EVENTS.has(soundName)) return { success: false, message: "Unbekannter Sound." };
+  const result = await dialog.showOpenDialog(settingsWindow, {
+    title: `${SOUND_EVENT_LABELS[soundName] || soundName} - WAV-Datei auswaehlen`,
+    properties: ["openFile"],
+    defaultPath: soundFileImportDefaultPath(soundName),
+    filters: [{ name: "WAV Audio", extensions: ["wav"] }],
+  });
+  if (result.canceled || !result.filePaths[0]) return { success: false };
+  try {
+    const imported = importSoundFile(soundName, result.filePaths[0]);
+    if (imported.success) playUiSound(soundName, { reason: "sound_file_imported" });
+    return imported;
+  } catch (err) {
+    diagnosticLogger.write("sound_file_import_failed", { sound: soundName, message: err.message });
+    return { success: false, message: "Sounddatei konnte nicht importiert werden: " + err.message };
+  }
+});
+
+ipcMain.handle("kvoice:reset-sound-file", (_e, soundName) => resetSoundFile(soundName));
 
 ipcMain.handle("kvoice:pick-folder", async () => {
   const result = await dialog.showOpenDialog(settingsWindow, {

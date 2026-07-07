@@ -1,11 +1,12 @@
 # K_Voice Versionen
 
-Stand: 2026-07-06
+Stand: 2026-07-07
 
 | Version | Status | Datum | Empfehlung |
 | --- | --- | --- | --- |
 | v1.0 | Testbereit | 2026-07-06 | Stabiler vorheriger Teststand |
 | v1.1 | Veroeffentlicht | 2026-07-06 | Aktueller oeffentlicher Teststand |
+| v1.2 | Lokal gebaut | 2026-07-07 | Lokaler Teststand, GitHub-Release noch offen |
 
 ## v1.0
 
@@ -67,3 +68,42 @@ Empfehlung:
 
 - Fuer Tests: `Releases/v1.1/K_Voice-Portable-Folder-1.1.0.zip`.
 - Fuer Installationstest: `Releases/v1.1/K_Voice-Setup-1.1.0.exe`.
+
+## v1.2
+
+Ordner: `Releases/v1.2`
+
+Status: lokal gebaut, aber noch nicht auf GitHub veroeffentlicht.
+
+Aktueller Arbeitsordner:
+
+- `K_Voice_V1_2`
+
+Enthalten:
+
+- UI-Sounds fuer Aufnahme- und Fehlerfeedback.
+- Sechs eingebaute Soundpakete inklusive `06_clicks`.
+- Soundpaket-Auswahl in den Einstellungen.
+- Test-Button fuer Soundpakete.
+- Import eigener Soundpakete in den jeweiligen userData-Ordner.
+- Einzelne Sounddateien pro Ereignis frei waehlbar.
+- Sound-Dateidialoge starten automatisch im passenden Soundordner.
+
+Artefakte:
+
+- `Releases/v1.2/dist/K_Voice-Setup-1.2.0.exe`
+- `Releases/v1.2/dist/K_Voice-Portable-1.2.0.exe`
+- `Releases/v1.2/dist/K_Voice-Portable-Folder-1.2.0.zip`
+- `Releases/v1.2/dist/K_Voice-1.2.0-win-x64.zip`
+
+Verifiziert:
+
+- `npm.cmd run package`
+- `npm.cmd run package:portable-folder`
+- `app.asar` enthaelt `assets/sounds/packs/06_clicks`.
+- Portable-Ordner enthaelt keine `diagnostic.log`, keine `config.json` und keine persoenliche Local-Storage-Datei.
+
+Noch offen:
+
+- v1.2 lokal installieren/testen.
+- Danach GitHub-Release `v1.2.0` erstellen.

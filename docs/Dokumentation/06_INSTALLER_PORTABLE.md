@@ -18,6 +18,12 @@ v1.1 Arbeitsordner:
 - `K_Voice_V1_1`
 - Build-Ausgabe: `Releases/v1.1/build-output`
 
+v1.2 Arbeitsordner:
+
+- `K_Voice_V1_2`
+- Build-Ausgabe: `Releases/v1.2/dist`
+- Status: lokal gebaut, noch nicht auf GitHub veroeffentlicht.
+
 ## Installer
 
 Installer-Ziel:

@@ -40,6 +40,47 @@ Redacted werden u.a. Felder mit:
 - `transcription_completed`: Text wurde erzeugt.
 - `insert_completed`: Text wurde eingefuegt.
 - `insert_failed`: Einfuegen fehlgeschlagen.
+- `ui_sound_requested`: App hat einen UI-Ton angefordert.
+- `ui_sound_played`: Overlay hat den Ton erfolgreich gestartet.
+- `ui_sound_failed`: Overlay konnte den Ton nicht abspielen.
+- `ui_sound_ignored`: Soundname war unbekannt oder wurde ignoriert.
+
+## UI-Toene ab v1.2-Vorbereitung
+
+Standard-Pack:
+
+`K_Voice_V1_2/assets/sounds/packs/01_clean`
+
+Das aktive Paket ist in `config.json` als `soundPack` gespeichert und kann in den Einstellungen unter `Toene` gewechselt werden.
+Eigene Pakete werden nach dem Import unter `sound-packs/` im jeweiligen userData-Ordner gespeichert.
+
+Ereignisse:
+
+- `recording_start`: Aufnahme wurde gestartet.
+- `processing`: Aufnahme wurde gestoppt, Transkription/Verarbeitung laeuft.
+- `insert_success`: Text wurde eingefuegt oder Editier-Befehl ausgefuehrt.
+- `busy`: Hotkey/PTT wurde gedrueckt, waehrend die App beschaeftigt ist.
+- `no_insert`: Keine Sprache erkannt, No-Speech verworfen oder Einfuegen fehlgeschlagen.
+- `error`: Fehler, Capture-Timeout oder Editier-Befehl fehlgeschlagen.
+
+Eigene Soundpakete muessen diese sechs WAV-Dateien enthalten:
+
+- `recording_start.wav`
+- `processing.wav`
+- `insert_success.wav`
+- `busy.wav`
+- `no_insert.wav`
+- `error.wav`
+
+Einzelne Sounds koennen pro Ereignis ueberschrieben werden. Diese Dateien liegen unter `sound-files/` im userData-Ordner und werden in `config.json` unter `customSoundFiles` referenziert.
+
+Das Log speichert nur Soundname, Pack und technischen Grund, keinen diktierten Text.
+
+Wenn `ui_sound_requested` vorhanden ist, aber kein Ton hoerbar ist:
+
+- Auf `ui_sound_played` pruefen.
+- Bei `ui_sound_failed` die Fehlermeldung ansehen.
+- Die Overlay-CSP muss `media-src 'self' file:` enthalten.
 
 ## Typische Fehlerbilder
 
@@ -88,3 +129,7 @@ Pruefen:
 - danach `insert_completed` oder `insert_failed`
 
 Bei `insert_failed`: Ziel-App/Fokus/Clipboard/SendKeys pruefen.
+
+Zusatz ab v1.2-Vorbereitung:
+
+- `ui_sound_requested.sound` sollte dann `no_insert` sein.

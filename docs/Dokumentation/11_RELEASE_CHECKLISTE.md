@@ -24,6 +24,24 @@ Noch manuell offen:
 
 - Modell-Download im Installer-Erststart testen.
 
+## Status v1.2 vom 2026-07-07
+
+Erledigt:
+
+- Version `1.2.0` gesetzt.
+- Build-Ausgabe auf `Releases/v1.2/dist` gesetzt.
+- Build mit `npm.cmd run package` erstellt.
+- Portable-Folder-ZIP mit `npm.cmd run package:portable-folder` erstellt.
+- Portable-Folder-ZIP nutzt `7za`, weil PowerShell `Compress-Archive` bei kurz gesperrten Dateien abbrach.
+- `app.asar` enthaelt `assets/sounds/packs/06_clicks`.
+- Portable-Ordner enthaelt keine `diagnostic.log`, keine `config.json` und keine persoenliche Local-Storage-Datei.
+- Release-Doku unter `Releases/v1.2` angelegt.
+
+Noch offen:
+
+- v1.2 lokal testen.
+- GitHub-Release `v1.2.0` erstellen.
+
 Nachtraeglich per Diagnose-Log geprueft:
 
 - Installierte v1.1 startet als `version: 1.1.0`.

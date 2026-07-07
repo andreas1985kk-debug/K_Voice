@@ -243,6 +243,17 @@
       </div>
 
       <div class="row">
+        <label class="section">Toene</label>
+        <div class="hotkey-row">
+          <select id="soundPackSelect" style="flex: 1"></select>
+          <button id="soundPreviewBtn" type="button">Test</button>
+          <button id="soundImportBtn" type="button">Hinzufuegen</button>
+        </div>
+        <div class="hint" id="soundPackHint">Eigene Pakete brauchen alle sechs WAV-Dateien: recording_start, processing, insert_success, busy, no_insert, error.</div>
+        <div id="soundEventList" style="margin-top: 8px;"></div>
+      </div>
+
+      <div class="row">
         <div class="checkbox-row">
           <input type="checkbox" id="saveDictationsCheckbox" />
           <label for="saveDictationsCheckbox">Diktate als Markdown speichern</label>

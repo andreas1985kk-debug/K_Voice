@@ -12,6 +12,27 @@ const unpackedDir = path.join(releaseDir, "win-unpacked");
 const portableDir = path.join(releaseDir, `K_Voice-Portable-Folder-${pkg.version}`);
 const portableZip = path.join(releaseDir, `K_Voice-Portable-Folder-${pkg.version}.zip`);
 
+function findSevenZip() {
+  const localAppData = process.env.LOCALAPPDATA;
+  if (!localAppData) return null;
+  const cacheDir = path.join(localAppData, "electron-builder", "Cache");
+  if (!fs.existsSync(cacheDir)) return null;
+
+  const stack = [cacheDir];
+  while (stack.length) {
+    const current = stack.pop();
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        stack.push(full);
+      } else if (entry.isFile() && entry.name.toLowerCase() === "7za.exe") {
+        return full;
+      }
+    }
+  }
+  return null;
+}
+
 function remove(target) {
   if (fs.existsSync(target)) fs.rmSync(target, { recursive: true, force: true });
 }
@@ -54,15 +75,27 @@ fs.writeFileSync(
   ].join("\r\n")
 );
 
-const ps = [
-  "$ErrorActionPreference = 'Stop'",
-  `Compress-Archive -LiteralPath ${JSON.stringify(portableDir)} -DestinationPath ${JSON.stringify(portableZip)} -Force`,
-].join("; ");
-const result = spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], {
-  stdio: "inherit",
-});
-if (result.status !== 0) {
-  throw new Error(`Compress-Archive failed with exit code ${result.status}`);
+const sevenZip = findSevenZip();
+const zipResult = sevenZip
+  ? spawnSync(sevenZip, ["a", "-tzip", "-mx=7", portableZip, path.basename(portableDir)], {
+      cwd: releaseDir,
+      stdio: "inherit",
+    })
+  : spawnSync("powershell.exe", [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-Command",
+      [
+        "$ErrorActionPreference = 'Stop'",
+        `Compress-Archive -LiteralPath ${JSON.stringify(portableDir)} -DestinationPath ${JSON.stringify(portableZip)} -Force`,
+      ].join("; "),
+    ], {
+      stdio: "inherit",
+    });
+
+if (zipResult.status !== 0) {
+  throw new Error(`Portable zip failed with exit code ${zipResult.status}`);
 }
 
 console.log("Portable folder written to", portableDir);

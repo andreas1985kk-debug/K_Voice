@@ -5,6 +5,16 @@ const label = document.getElementById("label");
 const timer = document.getElementById("timer");
 const bars = Array.from(document.querySelectorAll("#meter i"));
 
+const SOUND_FILES = {
+  recording_start: "recording_start.wav",
+  processing: "processing.wav",
+  insert_success: "insert_success.wav",
+  busy: "busy.wav",
+  no_insert: "no_insert.wav",
+  error: "error.wav",
+};
+const soundCache = new Map();
+
 const LABELS = {
   idle: "Bereit",
   recording: "H\u00f6rt zu...",
@@ -28,6 +38,59 @@ function paintMeter(level) {
     b.style.height = `${Math.round(3 + base * 11 * jitter)}px`;
   });
 }
+
+function getSound(name, pack, srcOverride) {
+  const file = SOUND_FILES[name];
+  if (!file) return null;
+  const safePack = typeof pack === "string" && /^[a-z0-9_-]+$/i.test(pack) ? pack : "01_clean";
+  const src =
+    typeof srcOverride === "string" && srcOverride.startsWith("file:")
+      ? srcOverride
+      : new URL(`../assets/sounds/packs/${safePack}/${file}`, window.location.href).href;
+  const cacheKey = `${safePack}/${name}/${src}`;
+  if (soundCache.has(cacheKey)) return soundCache.get(cacheKey);
+  const audio = new Audio(src);
+  audio.preload = "auto";
+  audio.volume = 0.75;
+  soundCache.set(cacheKey, audio);
+  return audio;
+}
+
+function playSound(payload) {
+  const name = payload && payload.name;
+  const pack = payload && payload.pack;
+  const audio = getSound(name, pack, payload && payload.src);
+  if (!audio) {
+    window.kvoice.reportSoundStatus({ status: "ignored", name, pack, reason: "unknown_sound" });
+    return;
+  }
+  try {
+    audio.pause();
+    audio.currentTime = 0;
+    const started = audio.play();
+    if (started && typeof started.then === "function") {
+      started
+        .then(() => window.kvoice.reportSoundStatus({ status: "played", name, pack }))
+        .catch((err) =>
+          window.kvoice.reportSoundStatus({
+            status: "failed",
+            name,
+            pack,
+            message: err && err.message ? err.message : String(err),
+          })
+        );
+    }
+  } catch (err) {
+    window.kvoice.reportSoundStatus({
+      status: "failed",
+      name,
+      pack,
+      message: err && err.message ? err.message : String(err),
+    });
+  }
+}
+
+window.kvoice.onSound(playSound);
 
 window.kvoice.onState((state) => {
   const status = state && state.status ? state.status : "idle";
@@ -224,6 +287,7 @@ async function stopCapture(payload) {
 
   if (blob.size === 0) {
     console.warn("[overlay] Leere Aufnahme, nichts gesendet");
+    window.kvoice.reportCaptureError({ captureId, message: "Leere Aufnahme, nichts eingefuegt." });
     return;
   }
   const buf = await blob.arrayBuffer();

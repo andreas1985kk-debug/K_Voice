@@ -1,6 +1,6 @@
 # K_Voice Releases
 
-Stand: 2026-07-06
+Stand: 2026-07-07
 
 Dieser Ordner ist ab jetzt der feste Ort fuer weitergebbare Versionen.
 
@@ -16,7 +16,15 @@ Oeffentliches Release v1.1.0:
 
 ## Aktuell empfohlen
 
-Aktueller oeffentlicher Teststand:
+Aktueller lokaler v1.2-Teststand:
+
+`Releases/v1.2/dist/K_Voice-Portable-Folder-1.2.0.zip`
+
+Installer fuer v1.2:
+
+`Releases/v1.2/dist/K_Voice-Setup-1.2.0.exe`
+
+Aktueller oeffentlicher GitHub-Teststand:
 
 `Releases/v1.1/K_Voice-Portable-Folder-1.1.0.zip`
 
@@ -28,19 +36,33 @@ Stabiler vorheriger Stand:
 
 `Releases/v1.0/K_Voice-Portable-Ordner-1.0.0-NoSpeechCommandFix.zip`
 
+## v1.2 Status
+
+`v1.2.0` ist im Codeordner `K_Voice_V1_2` gebaut, aber noch nicht auf GitHub veroeffentlicht.
+
+Enthaltene v1.2-Inhalte:
+
+- UI-Toene fuer Aufnahme, Verarbeitung, Erfolg, Belegt, Nichts eingefuegt und Fehler.
+- Auswahl zwischen mehreren Soundpaketen in den Einstellungen.
+- Import eigener Soundpakete in den userData-Ordner.
+- Einzelne Sounddateien pro Ereignis frei waehlbar.
+- Dialoge fuer Soundpakete und einzelne Sounds starten automatisch im passenden Soundordner.
+- Neues Soundpaket `06_clicks`.
+
+Fertige Artefakte liegen unter `Releases/v1.2/dist`.
+
 ## Ordner
 
 - `v1.0`: getesteter Stand mit NoSpeechCommandFix.
 - `v1.1`: gebauter und auf GitHub veroeffentlichter Teststand mit sauberer Release-/Doku-Struktur.
-
-Es gibt absichtlich keinen `v1.2` Ordner. Neue Versionsordner werden erst angelegt, wenn diese Version wirklich geplant oder gebaut wird.
+- `v1.2`: lokal gebauter v1.2-Teststand, GitHub-Release noch offen.
 
 ## Welche Datei fuer Tester?
 
 - Beste Wahl: Portable-Ordner-ZIP entpacken und `K_Voice.exe` starten.
 - Installer: gut fuer normale Windows-Installation mit Deinstallation ueber Apps.
 - Einzelne Portable-EXE: schneller Test, aber der Portable-Ordner ist klarer, weil Daten/Modelle sichtbar neben der App liegen.
-- Kurzanleitung: `Releases/v1.1/TESTER_README.md`
+- Kurzanleitung v1.2: `Releases/v1.2/TESTER_README.md`
 
 ## Wichtige Regel
 

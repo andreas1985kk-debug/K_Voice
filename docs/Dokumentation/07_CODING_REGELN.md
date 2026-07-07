@@ -3,7 +3,8 @@
 ## Allgemein
 
 - Aktiver v1.0-Code liegt in `kvoice`.
-- v1.1-Arbeit passiert in `K_Voice_V1_1`.
+- Neue v1.2-Arbeit passiert in `K_Voice_V1_2`.
+- `K_Voice_V1_1` ist fuer den alten v1.1-Stand reserviert.
 - Keine alten OpenWhispr-Root-Dateien veraendern, wenn nicht ausdruecklich noetig.
 - Kleine, nachvollziehbare Aenderungen bevorzugen.
 - Keine grossen Refactors zusammen mit Bugfixes.

@@ -1,6 +1,6 @@
 {
   "name": "kvoice",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "K_Voice - lokale Diktier-App (Parakeet STT -> Obsidian-Vault)",
   "main": "main.js",
   "private": true,
@@ -19,7 +19,7 @@
     "appId": "com.kvoice.app",
     "productName": "K_Voice",
     "directories": {
-      "output": "..\\Releases\\v1.1\\build-output"
+      "output": "..\\Releases\\v1.2\\dist"
     },
     "artifactName": "K_Voice-${version}-${os}-${arch}.${ext}",
     "win": {
@@ -46,7 +46,7 @@
       "!release*/**",
       "!dist*/**",
       "!out/**",
-      "!*.wav",
+      "!test*.wav",
       "!*.log",
       "!*.txt",
       "!draw_*.ps1",

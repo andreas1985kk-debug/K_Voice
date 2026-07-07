@@ -19,6 +19,12 @@ contextBridge.exposeInMainWorld("kvoice", {
     ipcRenderer.on("kvoice:stop-capture", handler);
     return () => ipcRenderer.removeListener("kvoice:stop-capture", handler);
   },
+  // main -> overlay: play short local UI feedback sounds
+  onSound: (cb) => {
+    const handler = (_e, payload) => cb(payload);
+    ipcRenderer.on("kvoice:sound", handler);
+    return () => ipcRenderer.removeListener("kvoice:sound", handler);
+  },
   // overlay -> main: recorded audio blob, once capture has stopped
   sendAudio: (arrayBuffer, meta) => ipcRenderer.invoke("kvoice:audio", arrayBuffer, meta),
   // overlay -> main: live mic level 0..1 while recording
@@ -27,6 +33,8 @@ contextBridge.exposeInMainWorld("kvoice", {
   reportCaptureStarted: (payload) => ipcRenderer.send("kvoice:capture-started", payload),
   // overlay -> main: mic capture failed (e.g. permission denied)
   reportCaptureError: (payload) => ipcRenderer.send("kvoice:capture-error", payload),
+  // overlay -> main: sound playback diagnostics, no dictated content involved
+  reportSoundStatus: (payload) => ipcRenderer.send("kvoice:sound-status", payload),
   // overlay -> main: right-clicked the light while unlocked, show "fixieren" menu
   requestOverlayContextMenu: () => ipcRenderer.send("kvoice:overlay-context-menu"),
   // overlay -> main: dragged the light while unlocked, move by this delta
@@ -42,6 +50,11 @@ contextBridge.exposeInMainWorld("kvoice", {
   pickDiktateFolder: () => ipcRenderer.invoke("kvoice:pick-folder"),
   setSaveDictations: (enabled) => ipcRenderer.invoke("kvoice:set-save-dictations", enabled),
   setKCodeMode: (enabled) => ipcRenderer.invoke("kvoice:set-k-code-mode", enabled),
+  setSoundPack: (pack) => ipcRenderer.invoke("kvoice:set-sound-pack", pack),
+  previewSound: (sound) => ipcRenderer.invoke("kvoice:preview-sound", sound),
+  importSoundPack: () => ipcRenderer.invoke("kvoice:import-sound-pack"),
+  importSoundFile: (sound) => ipcRenderer.invoke("kvoice:import-sound-file", sound),
+  resetSoundFile: (sound) => ipcRenderer.invoke("kvoice:reset-sound-file", sound),
   openDiagnosticLogs: () => ipcRenderer.invoke("kvoice:open-diagnostic-logs"),
 
   // --- KI-Textmodus (lokale LLMs) -------------------------------------------

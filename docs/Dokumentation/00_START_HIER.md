@@ -1,15 +1,19 @@
 # K_Voice Dokumentation - Start Hier
 
-Stand: 2026-07-06
+Stand: 2026-07-07
 
-Diese Dokumentation beschreibt K_Voice von der ersten Idee bis zum aktuellen Stand v1.0 und v1.1.
+Diese Dokumentation beschreibt K_Voice von der ersten Idee bis zum aktuellen Stand v1.0, v1.1 und dem lokal gebauten v1.2-Teststand.
 
 ## Aktueller Stand
 
-- Aktueller App-Code: `kvoice`
-- Neuer v1.1-Arbeitsordner: `K_Voice_V1_1`
+- Aktueller App-Code fuer neue Arbeit: `K_Voice_V1_2`
+- Aktuelle Code-Version im Arbeitsordner: `1.2.0`
+- Aktueller oeffentlicher Release: `v1.1.0`
+- Aktueller lokaler v1.2-Teststand: `Releases/v1.2/dist/K_Voice-Portable-Folder-1.2.0.zip`
+- Alter v1.1-Arbeitsordner: `K_Voice_V1_1` (wieder echter v1.1-Quellstand)
 - Stabiler v1.0-Release-Ordner: `Releases/v1.0`
 - Aktueller v1.1-Release-Ordner: `Releases/v1.1`
+- v1.2 ist lokal gebaut, aber noch nicht auf GitHub veroeffentlicht.
 - Aktueller oeffentlicher Teststand: `Releases/v1.1/K_Voice-Portable-Folder-1.1.0.zip`
 - GitHub Repository: `https://github.com/andreas1985kk-debug/K_Voice`
 - GitHub Release: `https://github.com/andreas1985kk-debug/K_Voice/releases/tag/v1.1.0`
@@ -40,4 +44,4 @@ Diese Dokumentation beschreibt K_Voice von der ersten Idee bis zum aktuellen Sta
 
 ## Warum diese Doku existiert
 
-K_Voice ist aus einem OpenWhispr-Quellprojekt heraus als schlanke Windows-Diktier-App entstanden. Im Projektordner liegen deshalb noch alte OpenWhispr-Root-Dateien. Der aktive K_Voice-Code liegt in `kvoice` bzw. fuer v1.1 in `K_Voice_V1_1`.
+K_Voice ist aus einem OpenWhispr-Quellprojekt heraus als schlanke Windows-Diktier-App entstanden. Im Projektordner liegen deshalb noch alte OpenWhispr-Root-Dateien. Der aktive K_Voice-Code fuer neue Arbeit liegt in `K_Voice_V1_2`.

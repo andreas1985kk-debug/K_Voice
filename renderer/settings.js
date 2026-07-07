@@ -20,6 +20,11 @@ const saveDictationsCheckbox = document.getElementById("saveDictationsCheckbox")
 const saveDictationsInfoBtn = document.getElementById("saveDictationsInfoBtn");
 const saveDictationsInfo = document.getElementById("saveDictationsInfo");
 const kCodeModeCheckbox = document.getElementById("kCodeModeCheckbox");
+const soundPackSelect = document.getElementById("soundPackSelect");
+const soundPreviewBtn = document.getElementById("soundPreviewBtn");
+const soundImportBtn = document.getElementById("soundImportBtn");
+const soundPackHint = document.getElementById("soundPackHint");
+const soundEventList = document.getElementById("soundEventList");
 const autostartCheckbox = document.getElementById("autostartCheckbox");
 const statusLine = document.getElementById("statusLine");
 const insertModeRadios = Array.from(document.querySelectorAll('input[name="insertMode"]'));
@@ -45,7 +50,88 @@ function applyConfigToUI(cfg) {
   folderRow.classList.toggle("disabled", !cfg.saveDictations);
   diagnosticLogInput.value = cfg.diagnosticLogPath || "";
   kCodeModeCheckbox.checked = !!cfg.kCodeMode;
+  renderSoundPacks(cfg);
+  renderSoundEvents(cfg);
   autostartCheckbox.checked = !!cfg.autostart;
+}
+
+function renderSoundPacks(cfg) {
+  soundPackSelect.replaceChildren();
+  const packs = Array.isArray(cfg.soundPacks) ? cfg.soundPacks : [];
+  for (const pack of packs) {
+    const opt = document.createElement("option");
+    opt.value = pack.id;
+    opt.textContent = pack.label;
+    soundPackSelect.append(opt);
+  }
+  soundPackSelect.value = cfg.soundPack || "01_clean";
+  soundPackHint.textContent = "Eigene Pakete brauchen alle sechs WAV-Dateien: recording_start, processing, insert_success, busy, no_insert, error.";
+}
+
+function renderSoundEvents(cfg) {
+  soundEventList.replaceChildren();
+  const events = Array.isArray(cfg.soundEvents) ? cfg.soundEvents : [];
+  for (const event of events) {
+    const row = document.createElement("div");
+    row.className = "llm-model";
+    row.style.alignItems = "center";
+
+    const meta = document.createElement("div");
+    meta.className = "llm-meta";
+    const name = document.createElement("div");
+    name.className = "llm-name";
+    name.textContent = event.label;
+    const desc = document.createElement("div");
+    desc.className = "llm-desc";
+    desc.textContent = event.customLabel ? `Eigene Datei: ${event.customLabel}` : `Paket-Datei: ${event.file}`;
+    meta.append(name, desc);
+    row.append(meta);
+
+    const btnWrap = document.createElement("div");
+    btnWrap.style.display = "flex";
+    btnWrap.style.gap = "6px";
+
+    const testBtn = document.createElement("button");
+    testBtn.type = "button";
+    testBtn.textContent = "Test";
+    testBtn.addEventListener("click", async () => {
+      const result = await window.kvoice.previewSound(event.id);
+      if (!result.success) showStatus(result.message || "Testton fehlgeschlagen.", true);
+    });
+
+    const pickBtn = document.createElement("button");
+    pickBtn.type = "button";
+    pickBtn.textContent = "Datei";
+    pickBtn.addEventListener("click", async () => {
+      const result = await window.kvoice.importSoundFile(event.id);
+      if (result.success) {
+        current.soundEvents = result.soundEvents;
+        renderSoundEvents(current);
+        showStatus("Sounddatei gespeichert.", false);
+      } else if (result.message) {
+        showStatus(result.message, true);
+      }
+    });
+
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.textContent = "Reset";
+    resetBtn.disabled = !event.customLabel;
+    resetBtn.addEventListener("click", async () => {
+      const result = await window.kvoice.resetSoundFile(event.id);
+      if (result.success) {
+        current.soundEvents = result.soundEvents;
+        renderSoundEvents(current);
+        showStatus("Sounddatei zurueckgesetzt.", false);
+      } else {
+        showStatus(result.message || "Reset fehlgeschlagen.", true);
+      }
+    });
+
+    btnWrap.append(testBtn, pickBtn, resetBtn);
+    row.append(btnWrap);
+    soundEventList.append(row);
+  }
 }
 
 async function loadConfig() {
@@ -248,6 +334,37 @@ saveDictationsCheckbox.addEventListener("change", async () => {
 
 saveDictationsInfoBtn.addEventListener("click", () => {
   saveDictationsInfo.classList.toggle("open");
+});
+
+// --- sound pack -------------------------------------------------------------
+soundPackSelect.addEventListener("change", async () => {
+  const previous = current.soundPack || "01_clean";
+  const result = await window.kvoice.setSoundPack(soundPackSelect.value);
+  if (result.success) {
+    current.soundPack = result.soundPack;
+    soundPackSelect.value = current.soundPack;
+    showStatus("Soundpaket gespeichert.", false);
+  } else {
+    soundPackSelect.value = previous;
+    showStatus(result.message || "Soundpaket konnte nicht geaendert werden.", true);
+  }
+});
+
+soundPreviewBtn.addEventListener("click", async () => {
+  const result = await window.kvoice.previewSound("insert_success");
+  if (!result.success) showStatus(result.message || "Testton fehlgeschlagen.", true);
+});
+
+soundImportBtn.addEventListener("click", async () => {
+  const result = await window.kvoice.importSoundPack();
+  if (result.success) {
+    current.soundPack = result.soundPack;
+    current.soundPacks = result.soundPacks;
+    renderSoundPacks(current);
+    showStatus("Soundpaket hinzugefuegt.", false);
+  } else if (result.message) {
+    showStatus(result.message, true);
+  }
 });
 
 // --- K_codemode -------------------------------------------------------------
